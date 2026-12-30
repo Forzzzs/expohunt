@@ -1,0 +1,19 @@
+# Campus Hunt · CAMPEX 2027
+
+Peserta membuka `/` atau `/peserta`. Panitia menggunakan `/panitia`.
+
+## Saat acara
+
+1. Webdev memilih kelas lalu menekan **Mulai sesi 1**. Setiap sesi berlangsung 40 menit dan berakhir otomatis. Setiap kelas hanya ikut sekali.
+2. Setiap stand dapat menerbitkan 10 kode per sesi. Ingatkan peserta agar segera mengklaim kode untuk kelas mereka.
+3. Setiap kode bernilai satu poin. Batas klaim adalah 10 menit setelah sesi asal berakhir. Sesi berikutnya harus dimulai manual oleh Webdev. Memulainya tidak mengakhiri masa klaim sebelumnya.
+4. **Jeda** membekukan sisa waktu, penerbitan, dan klaim sesi aktif. **Lanjutkan** menjalankan kembali sisa waktu tersebut. Masa klaim sesi sebelumnya tetap berjalan.
+
+## Pengembangan
+
+Gunakan Node.js 24. Jalankan `npm ci` lalu `npm test`. Pengujian menggunakan PostgreSQL lokal dalam memori dengan jam simulasi dan data contoh.
+
+- `public/` berisi halaman peserta dan panitia.
+- `api/` dan `lib/` menangani permintaan dari situs, verifikasi akun dan cookie panitia di Vercel.
+- `supabase/functions/campus-hunt/` mengelola transaksi dan waktu di server. Endpoint internal tetap kompatibel dengan infrastruktur yang sudah ada. Saat menerbitkan fungsi, atur HUNT_GATEWAY_SHA256 ke digest heksadesimal SHA-256 dari kunci gateway Vercel. Jangan simpan kredensial di Git.
+- Migrasi di `supabase/migrations/` ditujukan untuk skema campex yang sudah ada. Sesi tanpa tenggat merupakan arsip dan tidak masuk papan peringkat. Riwayat kode tetap disimpan untuk mencegah penerbitan ulang.
