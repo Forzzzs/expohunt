@@ -357,8 +357,7 @@ $('#help').onclick=()=>{
  ['Kunjungi stand','Minta kode 5 digit dari penjaga stand. Pilih kelasmu dan klaim kode untuk mendapat satu poin.'],
  ['Satu kode, satu klaim','Kode hanya berlaku untuk kelas yang terdaftar di sesi saat kode dibuat.'],
  ['Batas klaim','Klaim selama sesi 40 menit atau paling lambat 10 menit setelahnya. Setelah itu kode hangus, meski sesi berikutnya sudah dimulai.'],
- ['Jika sesi dijeda','Pembuatan dan klaim kode sesi itu berhenti sementara. Batas klaim sesi sebelumnya tetap berjalan.'],
- ['Tugas penjaga stand','Ingatkan setiap peserta tentang batas waktu klaim. Tiap stand mendapat 10 kode per sesi.']
+ ['Jika sesi dijeda','Pembuatan dan klaim kode sesi itu berhenti sementara. Batas klaim sesi sebelumnya tetap berjalan.']
  ];
  modal.innerHTML=`<div class="line"><h2 id="dialogTitle">Campus Hunt Ticket</h2><button aria-label="Tutup" id="close">${icon('close')}</button></div>`+steps.map(([t,d],i)=>`<div class="step"><span class="symbol">${i+1}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')+'<button class="primary">Mengerti</button>';
  modal.querySelectorAll('button').forEach(b=>b.onclick=()=>modal.close());modal.showModal()
