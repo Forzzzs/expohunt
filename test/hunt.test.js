@@ -17,6 +17,8 @@ test('Campus Hunt • akses, waktu, klaim dan pergantian sesi',async t=>{
  const control=async action=>call('configure',await command(action),admin);
  const minute=60000;
  const first=await command('start',[1,2,3,4]);
+ const publicClock=async()=> (await call('state')).data.clock;
+ assert.equal((await publicClock()).active,null);
  assert.equal((await panel()).sessionNo,0);
  assert.equal((await panel()).board[0],0);
  assert.equal((await redeem('12346')).status,404);
@@ -27,6 +29,7 @@ test('Campus Hunt • akses, waktu, klaim dan pergantian sesi',async t=>{
  assert.equal((await call('advance',first,admin)).status,409);
  assert.equal((await panel()).clock.active.endsAt,40*minute);
  assert.equal((await panel()).sessionNo,1);
+ assert.deepEqual((await publicClock()).active.classes,[1,2,3,4]);
  assert.deepEqual(Object.keys((await call('state')).data).sort(),['clock','trial']);
  const one=(await issue()).data.code;
  assert.ok(one);
@@ -57,12 +60,16 @@ test('Campus Hunt • akses, waktu, klaim dan pergantian sesi',async t=>{
  const five=(await issue(8)).data.code;
  assert.ok(five);
  assert.equal((await panel()).clock.previous.claimUntil,110*minute);
+ assert.deepEqual((await publicClock()).active.classes,[5]);
+ assert.deepEqual((await publicClock()).previous.classes,[1,2,3,4]);
  assert.equal((await control('pause')).status,200);
  set(110*minute-1);
+ assert.equal((await publicClock()).previous.claimUntil,110*minute);
  assert.equal((await redeem(five,5)).status,409);
  assert.equal((await redeem(two,5)).status,403);
  assert.equal((await redeem(two)).status,200);
  set(110*minute);
+ assert.equal((await publicClock()).previous,null);
  assert.equal((await redeem(three)).status,410);
  assert.equal((await panel()).clock.previous,null);
  assert.equal((await control('resume')).status,200);

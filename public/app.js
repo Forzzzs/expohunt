@@ -48,17 +48,48 @@ function board(){
  }).join('')}</div><button class="more ${expanded?'up':''}" aria-expanded="${expanded}">${expanded?'Tampilkan lebih sedikit':'Lihat semua kelas'} ${icon('down',17)}</button>`;
  $('.more').onclick=()=>{expanded=!expanded;board();if(!expanded)side.scrollIntoView({block:'nearest'});$('.more').focus({preventScroll:true})}
 }
+function canClaim(id,now=serverTime()){
+ const clock=state?.clock;
+ return [clock?.active,clock?.previous].some(session=>
+   session?.pausedAt===null&&now<session.claimUntil&&session.classes?.includes(id));
+}
+function updateClasses(now){
+ if(selected===null){
+  for(const button of action.querySelectorAll('.classBtn')){
+   const disabled=!canClaim(+button.dataset.id,now);
+   if(button.disabled!==disabled)button.disabled=disabled;
+  }
+  return;
+ }
+ const enabled=canClaim(selected,now);
+ const again=$('#again');
+ if(again&&again.disabled===enabled)again.disabled=!enabled;
+ const input=$('#code');
+ if(input&&!busy&&input.disabled===enabled){
+  input.disabled=!enabled;
+  $('form button').disabled=!enabled||input.value.length!==5;
+  $('#availability').textContent=enabled?'':state?.clock?.active?.pausedAt!=null&&state.clock.active.classes?.includes(selected)
+   ?'Sesi kelasmu sedang dijeda. Tunggu sampai sesi dilanjutkan.'
+   :'Klaim kelas ini sudah ditutup. Pilih Ganti kelas untuk kembali.';
+ }
+}
 function choose(){
  selected=null;
- action.innerHTML=title('users','Pilih kelasmu')+'<div class="classes">'+numbers.map(n=>`<button class="classBtn" data-id="${n}">XII-${n}</button>`).join('')+'</div>';
- action.querySelectorAll('button').forEach(el=>el.onclick=()=>{selected=+el.dataset.id;redeem()})
+ action.innerHTML=title('users','Pilih kelasmu')+'<div class="classes">'+numbers.map(n=>`<button class="classBtn" data-id="${n}" disabled>XII-${n}</button>`).join('')+'</div>';
+ updateClasses(serverTime());
+ action.querySelectorAll('button').forEach(el=>el.onclick=()=>{
+  if(!canClaim(+el.dataset.id))return;
+  selected=+el.dataset.id;redeem();
+ });
 }
 function redeem(){
  const id=selected,token=epoch;
+ if(!canClaim(id))return choose();
  action.innerHTML=`<div class="line">${title('ticket','Klaim kode')}<button class="link" id="change">Ganti kelas</button></div>
  <p class="lead">Poin akan masuk ke <b>XII-${id}</b>. Pastikan kelasmu benar.</p>
  <form><label for="code">Kode 5 digit dari PJ</label><div class="digits"><input type="text" id="code" name="code" autocomplete="off" inputmode="numeric" maxlength="5" required pattern="[0-9]{5}" aria-describedby="err">${'<span aria-hidden="true"></span>'.repeat(5)}</div>
  <button class="primary" disabled>${icon('ticket',22)} Klaim kode</button><p role="alert" id="err" class="error"></p></form>
+ <p id="availability" role="status"></p>
  <p class="footnote">Klaim paling lambat 10 menit setelah sesi kelasmu selesai.</p>`;
  $('#change').onclick=choose;
  const input=$('#code'),submit=$('form button'),err=$('#err');
@@ -66,13 +97,13 @@ function redeem(){
  function draw(){
    input.value=input.value.replace(/\D/g,'').slice(0,5);
    action.querySelectorAll('.digits span').forEach((el,i)=>{el.textContent=input.value[i]||'–';el.className=(input.value[i]?'filled ':'')+(i===Math.min(4,input.selectionStart)?'current':'')});
-   submit.disabled=input.value.length!==5;
+   submit.disabled=busy||!canClaim(id)||input.value.length!==5;
  }
  input.oninput=()=>{key=newKey();err.textContent='';draw()};input.onkeyup=input.onclick=draw;
  input.onpaste=e=>{e.preventDefault();input.value=e.clipboardData.getData('text').replace(/\D/g,'').slice(0,5);input.oninput()};
  draw();input.focus({preventScroll:true});
  $('form').onsubmit=async e=>{
-   e.preventDefault();if(busy||input.value.length!==5)return;
+   e.preventDefault();if(busy||!canClaim(id)||input.value.length!==5)return;
    busy=true;input.readOnly=true;submit.disabled=true;$('#change').disabled=true;err.textContent='';
    try{
      const r=await api('redeem',{classId:id,code:input.value,key});
@@ -80,7 +111,7 @@ function redeem(){
      action.innerHTML=`<div class="receipt" role="status"><div class="symbol">${icon('check',40)}</div><h2>+1 untuk XII-${id}!</h2><p>Kode <b>${r.code}</b> dari Stand ${number(r.booth)} berhasil diklaim.</p><button class="primary" id="again">Klaim kode lain</button></div><button class="link" id="change">Ganti kelas</button>`;
      $('#again').onclick=redeem;$('#change').onclick=choose;
    }catch(ex){if(token===epoch){err.textContent=ex.message;input.readOnly=false;submit.disabled=false;$('#change').disabled=false;input.select()}}
-   finally{busy=false;refresh()}
+   finally{busy=false;if(token===epoch)updateClasses(serverTime());refresh()}
  }
 }
 function login(){
@@ -258,6 +289,7 @@ function syncClock(){
 }
 function tick(){
  const clock=state?.clock,active=clock?.active,stage=phase(),now=serverTime();
+ if(!isPJ())updateClasses(now);
  $('#network').hidden=!offline;
  const label=active?'Sesi '+active.sessionNo:'';
  $('#clockLabel').textContent=!clock?'Memeriksa sesi…':({

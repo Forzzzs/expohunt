@@ -29,6 +29,7 @@ export function createService({transaction,trial=false,clock=Date.now}){
     const active=rows[0];
     const timer=(r,i)=>({
       sessionNo:rows.length-i, endsAt:+r.ends_at,
+      classes:classesFor(r.class_mask),
       pausedAt:r.paused_at===null?null:+r.paused_at,
       claimUntil:+r.ends_at+grace
     });
