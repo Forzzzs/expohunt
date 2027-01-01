@@ -1,4 +1,4 @@
-const opensAt = Date.parse(document.querySelector('time').dateTime);
+const opensAt = Date.parse(document.body.dataset.opening);
 const fields = document.querySelectorAll('[role=timer] b');
 let deadline = opensAt - Number(document.body.dataset.now);
 let timer;

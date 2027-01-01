@@ -17,7 +17,7 @@ test('Campus Hunt terkunci hingga 11 Januari 2027 tepat pukul 07.00 WIB',async t
  const page=response();
  entry({},page);
  assert.match(page.body,/countdown.js/);
- assert.doesNotMatch(page.body,/Cara main|klaim kode|api\/play/);
+ assert.doesNotMatch(page.body,/Cara main|klaim kode|11 January|07[.]00|<time |api\/play/);
  assert.match(page.headers['Cache-Control'],/no-store/);
  assert.equal(page.headers['X-Hunt-Time'],String(now));
  for(const name of ['state','advance','configure','login','logout','issue','redeem','play']){
