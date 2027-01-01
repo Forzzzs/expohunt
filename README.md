@@ -13,7 +13,7 @@ Peserta membuka `/` atau `/peserta`. Panitia menggunakan `/panitia`.
 
 Gunakan Node.js 24. Jalankan `npm ci` lalu `npm test`. Pengujian menggunakan PostgreSQL lokal dalam memori dengan jam simulasi dan data contoh.
 
-- `public/` berisi halaman peserta dan panitia.
+- `public/` berisi aset dan skrip hitung mundur. `api/entry.js` menyajikan halaman dari `game/` berdasarkan waktu server di `lib/opening.js`. Script permainan dan API peserta serta panitia terkunci sampai 11 Januari 2027 pukul 07.00 WIB. Pembukaan halaman tidak memulai sesi.
 - `api/` dan `lib/` menangani permintaan dari situs, verifikasi akun dan cookie panitia di Vercel.
 - Di Vercel, `HUNT_STAND_ACCOUNTS` digunakan khusus untuk stand 1–12 dan `EXPO_ACCOUNTS` hanya untuk Webdev (13). Keduanya berupa larik JSON privat berisi `id`, `salt`, dan `hash` scrypt 32 byte dalam format heksadesimal. Deploy ulang setelah rotasi.
 - `supabase/functions/campus-hunt/` mengelola transaksi dan waktu di server. Endpoint internal tetap kompatibel dengan infrastruktur yang sudah ada. Saat menerbitkan fungsi, atur HUNT_GATEWAY_SHA256 ke digest heksadesimal SHA-256 dari kunci gateway Vercel. Jangan simpan kredensial di Git.

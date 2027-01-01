@@ -2,16 +2,24 @@
   "outputDirectory": "public",
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/entry"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/entry"
+    },
+    {
       "source": "/pj",
-      "destination": "/index.html"
+      "destination": "/api/entry"
     },
     {
       "source": "/peserta",
-      "destination": "/index.html"
+      "destination": "/api/entry"
     },
     {
       "source": "/panitia",
-      "destination": "/index.html"
+      "destination": "/api/entry"
     }
   ],
   "headers": [
@@ -44,5 +52,13 @@
   "framework": null,
   "regions": [
     "sin1"
-  ]
+  ],
+  "functions": {
+    "api/entry.js": {
+      "includeFiles": "game/*.html"
+    },
+    "api/play.js": {
+      "includeFiles": "game/app.js"
+    }
+  }
 }

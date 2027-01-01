@@ -4,6 +4,7 @@ import {randomBytes,scryptSync} from 'node:crypto';
 import login from '../api/login.js';
 
 test('Sandi stand terpisah dari Webdev dan sandi lama tidak berlaku lagi',async t=>{
+ t.mock.method(Date,"now",()=>Date.parse("2027-01-11T07:00:00+07:00"));
  const account=(id,pw)=>{
    const salt=randomBytes(16).toString('hex');
    return {id,salt,hash:scryptSync(pw,salt,32).toString('hex')};
