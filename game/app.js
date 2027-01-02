@@ -368,5 +368,7 @@ window.addEventListener('online',refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)route()});
 route();
 setInterval(()=>{if(!document.hidden)tick()},500);
-setInterval(()=>{if(!document.hidden&&isPJ()&&(offline||state?.pj||state?.admin))refresh(true)},4000);
-setInterval(()=>{if(!document.hidden&&!isPJ())refresh(true)},10000);
+// Only poll visible pages. Local countdown ticks and action responses stay immediate.
+setInterval(()=>{if(!document.hidden&&isPJ()&&state?.admin)refresh(true)},4000);
+setInterval(()=>{if(!document.hidden&&isPJ()&&!state?.admin&&(offline||state?.pj))refresh(true)},10000);
+setInterval(()=>{if(!document.hidden&&!isPJ())refresh(true)},30000);
