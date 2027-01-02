@@ -37,7 +37,7 @@ async function api(path,body){
  }catch(err){if(err.status)throw err;if(err.name==='AbortError')throw Error('Waktu tunggu habis. Silakan coba lagi.');throw Error('Koneksi terputus. Periksa jaringan lalu coba lagi.')}
  finally{clearTimeout(timer)}
 }
-const live=()=>`<span class="live ${offline?'off':''}">${offline?'Terputus':'Live'}</span>`;
+const live=()=>`<span class="live ${offline?'off':''}">${offline?'Terputus':state?.clock?.finished?'Selesai':'Live'}</span>`;
 function board(){
  const scores=state.board.map((score,i)=>({score,id:i+1})).sort((a,b)=>b.score-a.score||a.id-b.id);
  let rank=0;
@@ -282,7 +282,27 @@ function duration(ms){
  const seconds=Math.max(0,Math.ceil(ms/1000));
  return number(Math.floor(seconds/60))+':'+number(seconds%60);
 }
+let tickTimer,pollTimer,pollDelay;
+function syncTimers(){
+ // Only a server-confirmed finish stops polling. Between sessions the next
+ // start still needs to reach every visible participant and stand.
+ if(state?.clock?.finished){
+  clearInterval(pollTimer);
+  clearInterval(tickTimer);
+  pollTimer=tickTimer=pollDelay=undefined;
+  return;
+ }
+ tickTimer??=setInterval(()=>{if(!document.hidden)tick()},500);
+ const delay=!isPJ()?30000:state?.admin?4000:15000;
+ if(pollDelay===delay)return;
+ clearInterval(pollTimer);
+ pollDelay=delay;
+ pollTimer=setInterval(()=>{
+  if(!document.hidden&&(!isPJ()||offline||state?.pj||state?.admin))refresh(true);
+ },delay);
+}
 function syncClock(){
+ syncTimers();
  syncedAt=performance.now();
  displayedStage=phase();
  tick();
@@ -363,12 +383,10 @@ $('#help').onclick=()=>{
  modal.querySelectorAll('button').forEach(b=>b.onclick=()=>modal.close());modal.showModal()
 };
 window.addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-window.addEventListener('online',refresh);
+function resync(){
+ if(!document.hidden&&!state?.clock?.finished)refresh(true);
+}
+document.addEventListener('visibilitychange',resync);
+window.addEventListener('online',resync);
 window.addEventListener('pageshow',e=>{if(e.persisted)route()});
 route();
-setInterval(()=>{if(!document.hidden)tick()},500);
-// Only poll visible pages. Local countdown ticks and action responses stay immediate.
-setInterval(()=>{if(!document.hidden&&isPJ()&&state?.admin)refresh(true)},4000);
-setInterval(()=>{if(!document.hidden&&isPJ()&&!state?.admin&&(offline||state?.pj))refresh(true)},15000);
-setInterval(()=>{if(!document.hidden&&!isPJ())refresh(true)},30000);

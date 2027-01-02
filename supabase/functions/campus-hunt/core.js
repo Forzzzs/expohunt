@@ -34,7 +34,10 @@ export function createService({transaction,trial=false,clock=Date.now}){
       claimUntil:+r.ends_at+grace
     });
     const previous=rows[1];
-    return {now,active:active?timer(active,0):null,
+    // Webdev may group the 12 classes into any number of sessions.
+    const covered=rows.reduce((mask,r)=>mask|r.class_mask,0);
+    const finished=covered===0xfff && rows.every(r=>r.paused_at===null && now>=+r.ends_at+grace);
+    return {now,finished,active:active?timer(active,0):null,
       previous:previous&&now<+previous.ends_at+grace?timer(previous,1):null};
    }
    const publicState=async()=>ok({trial,clock:timeline(await sessions())});

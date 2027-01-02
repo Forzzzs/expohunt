@@ -8,6 +8,7 @@ Peserta membuka `/` atau `/peserta`. Panitia menggunakan `/panitia`.
 2. Setiap stand dapat menerbitkan 10 kode per sesi. Ingatkan peserta agar segera mengklaim kode untuk kelas mereka.
 3. Setiap kode bernilai satu poin. Batas klaim adalah 10 menit setelah sesi asal berakhir. Sesi berikutnya harus dimulai manual oleh Webdev. Memulainya tidak mengakhiri masa klaim sebelumnya.
 4. **Jeda** membekukan sisa waktu, penerbitan, dan klaim sesi aktif. **Lanjutkan** menjalankan kembali sisa waktu tersebut. Masa klaim sesi sebelumnya tetap berjalan.
+5. Setelah semua 12 kelas mendapat sesi dan tenggat klaim terakhir lewat, server menandai permainan selesai. Perangkat berhenti mengecek status secara berkala setelah menerima konfirmasi ini. Peringkat akhir tetap terlihat di panel panitia dan bisa dimuat ulang manual. Saat masih ada kelas yang belum mendapat sesi, pembaruan tetap berjalan agar Webdev bisa memulai sesi berikutnya.
 
 ## Pengembangan
 

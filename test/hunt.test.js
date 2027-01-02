@@ -78,3 +78,52 @@ test('Campus Hunt • akses, waktu, klaim dan pergantian sesi',async t=>{
  assert.equal((await redeem(five,5,k)).status,200);
  assert.deepEqual((await panel()).board,[3,0,0,0,1,0,0,0,0,0,0,0]);
 });
+
+test('Pembaruan berhenti hanya setelah seluruh kelas dan masa klaim selesai',async t=>{
+ const {service,set,close}=await fixture();
+ t.after(close);
+ const login=async booth=>(await service({path:'login',body:{booth},verifiedId:booth})).cookie;
+ const admin=await login(13),pj=await login(1);
+ const state=async token=>(await service({path:'state',token,staff:!!token})).data;
+ const check=async expected=>{
+  for(const token of ['',pj,admin])assert.equal((await state(token)).clock.finished,expected);
+ };
+ const control=async(action,classes)=>{
+  const {round,mask,revision}=await state(admin);
+  const res=await service({path:action==='start'?'advance':'configure',token:admin,
+    body:{action,classes,round,expectedMask:mask,revision}});
+  assert.equal(res.status,200);
+ };
+ const minute=60000;
+ await check(false);
+ for(let i=0;i<3;i++){
+  await control('start',[1+i*3,2+i*3,3+i*3]);
+  set((i+1)*55*minute);
+  await check(false);
+ }
+ await control('start',[10,11,12]);
+ await check(false);
+ set(170*minute);
+ await control('pause');
+ set(240*minute);
+ await check(false);
+ await control('resume');
+ const {round,clock}=await state(admin);
+ const end=clock.active.endsAt;
+ assert.equal(end,275*minute);
+ const issue=async()=> (await service({path:'issue',token:pj,
+   body:{round,booth:1,key:randomBytes(16).toString('hex')}})).data.code;
+ const redeem=code=>service({path:'redeem',body:{classId:10,code,key:randomBytes(16).toString('hex')}});
+ const first=await issue(),second=await issue();
+ set(end);
+ await check(false);
+ set(end+10*minute-1);
+ assert.equal((await redeem(first)).status,200);
+ await check(false);
+ set(end+10*minute);
+ await check(true);
+ assert.equal((await redeem(second)).status,410);
+ assert.equal((await state(admin)).board[9],1);
+ set(end+24*60*minute);
+ await check(true);
+});
